@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Segurança Comunitária</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            max-width: 414px;
+            margin: 0 auto;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        /* Header do Android */
+        .status-bar {
+            background-color: #1a73e8;
+            color: white;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+        
+        .app-header {
+            background-color: #1a73e8;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .app-header h1 {
+            font-size: 20px;
+            margin-left: 10px;
+        }
+        
+        /* Navegação por abas */
+        .tab-navigation {
+            display: flex;
+            background-color: white;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px 0;
+            font-size: 14px;
+            color: #757575;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            color: #1a73e8;
+            border-bottom: 2px solid #1a73e8;
+        }
+        
+        /* Conteúdo das abas */
+        .tab-content {
+            display: none;
+            padding: 15px;
+            height: calc(100vh - 140px);
+            overflow-y: auto;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Cards de conteúdo */
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .card h3 {
+            margin-bottom: 10px;
+            color: #1a73e8;
+        }
+        
+        /* Mapa */
+        .map-container {
+            height: 200px;
+            background-color: #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #757575;
+        }
+        
+        /* Botão de emergência */
+        .emergency-btn {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .emergency-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        /* Lista de ocorrências */
+        .occurrence-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .occurrence-item:last-child {
+            border-bottom: none;
+        }
+        
+        .occurrence-type {
+            font-weight: bold;
+            color: #f44336;
+        }
+        
+        .occurrence-time {
+            font-size: 12px;
+            color: #757575;
+        }
+        
+        /* Formulários */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 12px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #0d62d9;
+        }
+        
+        /* Notificações */
+        .notification {
+            background-color: #e8f0fe;
+            border-left: 4px solid #1a73e8;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        
+        /* Barra de navegação inferior */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #e0e0e0;
+            max-width: 414px;
+            margin: 0 auto;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 12px;
+            color: #757575;
+            cursor: pointer;
+        }
+        
+        .nav-item.active {
+            color: #1a73e8;
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Barra de status do Android -->
+    <div class="status-bar">
+        <span>9:41</span>
+        <div>
+            <span>📶</span>
+            <span>🔋</span>
+        </div>
+    </div>
+    
+    <!-- Cabeçalho do aplicativo -->
+    <div class="app-header">
+        <h1>Segurança Comunitária</h1>
+    </div>
+    
+    <!-- Navegação por abas -->
+    <div class="tab-navigation">
+        <div class="tab active" data-tab="mapa">Mapa</div>
+        <div class="tab" data-tab="alertas">Alertas</div>
+        <div class="tab" data-tab="ocorrencias">Ocorrências</div>
+        <div class="tab" data-tab="perfil">Perfil</div>
+    </div>
+    
+    <!-- Conteúdo da aba Mapa -->
+    <div id="mapa" class="tab-content active">
+        <div class="card">
+            <h3>Mapa de Ocorrências</h3>
+            <div class="map-container">
+                Mapa interativo com ocorrências
+            </div>
+            <p>Visualize as ocorrências recentes na sua região.</p>
+        </div>
+        
+        <button class="emergency-btn" id="emergencyBtn">
+            ALERTA<br>EMERGÊNCIA
+        </button>
+        
+        <div class="card">
+            <h3>Ocorrências Próximas</h3>
+            <div class="occurrence-item">
+                <div class="occurrence-type">Roubo</div>
+                <div>Rua das Flores, 123</div>
+                <div class="occurrence-time">Há 15 minutos</div>
+            </div>
+            <div class="occurrence-item">
+                <div class="occurrence-type">Assalto</div>
+                <div>Avenida Central, 456</div>
+                <div class="occurrence-time">Há 2 horas</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Conteúdo da aba Alertas -->
+    <div id="alertas" class="tab-content">
+        <div class="card">
+            <h3>Alertas Ativos</h3>
+            <div class="notification">
+                <strong>Alerta de Segurança</strong>
+                <p>Incidente reportado na região do centro. Evite a área.</p>
+                <div class="occurrence-time">Enviado há 30 minutos</div>
+            </div>
+            <div class="notification">
+                <strong>Encontro Comunitário</strong>
+                <p>Reunião de segurança no centro comunitário amanhã às 19h.</p>
+                <div class="occurrence-time">Enviado há 2 horas</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3>Enviar Alerta</h3>
+            <div class="form-group">
+                <label for="alertType">Tipo de Alerta</label>
+                <select id="alertType" class="form-control">
+                    <option value="emergency">Emergência</option>
+                    <option value="suspicious">Atividade Suspeita</option>
+                    <option value="information">Informação</option>
+                    <option value="event">Evento Comunitário</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="alertMessage">Mensagem</label>
+                <textarea id="alertMessage" class="form-control" rows="3" placeholder="Descreva o alerta..."></textarea>
+            </div>
+            <button class="btn">Enviar Alerta</button>
+        </div>
+    </div>
+    
+    <!-- Conteúdo da aba Ocorrências -->
+    <div id="ocorrencias" class="tab-content">
+        <div class="card">
+            <h3>Registrar Ocorrência</h3>
+            <div class="form-group">
+                <label for="occurrenceType">Tipo de Ocorrência</label>
+                <select id="occurrenceType" class="form-control">
+                    <option value="theft">Roubo/Furto</option>
+                    <option value="assault">Assalto</option>
+                    <option value="vandalism">Vandalismo</option>
+                    <option value="suspicious">Atividade Suspeita</option>
+                    <option value="other">Outro</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="occurrenceLocation">Localização</label>
+                <input type="text" id="occurrenceLocation" class="form-control" placeholder="Endereço ou ponto de referência">
+            </div>
+            <div class="form-group">
+                <label for="occurrenceDescription">Descrição</label>
+                <textarea id="occurrenceDescription" class="form-control" rows="3" placeholder="Descreva a ocorrência..."></textarea>
+            </div>
+            <button class="btn">Registrar Ocorrência</button>
+        </div>
+        
+        <div class="card">
+            <h3>Minhas Ocorrências</h3>
+            <div class="occurrence-item">
+                <div class="occurrence-type">Atividade Suspeita</div>
+                <div>Rua das Palmeiras, 78</div>
+                <div class="occurrence-time">Enviado há 1 dia</div>
+            </div>
+            <div class="occurrence-item">
+                <div class="occurrence-type">Vandalismo</div>
+                <div>Praça Central</div>
+                <div class="occurrence-time">Enviado há 3 dias</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Conteúdo da aba Perfil -->
+    <div id="perfil" class="tab-content">
+        <div class="card">
+            <h3>Meu Perfil</h3>
+            <div class="form-group">
+                <label for="userName">Nome</label>
+                <input type="text" id="userName" class="form-control" value="Wesley Silva Melo e Melo">
+            </div>
+            <div class="form-group">
+                <label for="userEmail">Email</label>
+                <input type="email" id="userEmail" class="form-control" value="wesleymelo12237@edu.com.br">
+            </div>
+            <div class="form-group">
+                <label for="userAddress">Endereço</label>
+                <input type="text" id="userAddress" class="form-control" placeholder="Seu endereço">
+            </div>
+            <button class="btn">Salvar Alterações</button>
+        </div>
+        
+        <div class="card">
+            <h3>Configurações</h3>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" checked> Receber notificações push
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" checked> Compartilhar localização
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox"> Modo noturno
+                </label>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3>Sobre o Aplicativo</h3>
+            <p>Este aplicativo foi desenvolvido como parte do projeto de segurança comunitária em bairros urbanos.</p>
+            <p><strong>Universidade do Vale do Itajaí</strong></p>
+            <p>Versão 1.0.0</p>
+        </div>
+    </div>
+    
+    <!-- Barra de navegação inferior -->
+    <div class="bottom-nav">
+        <div class="nav-item active" data-tab="mapa">
+            <div class="nav-icon">🗺️</div>
+            <div>Mapa</div>
+        </div>
+        <div class="nav-item" data-tab="alertas">
+            <div class="nav-icon">🔔</div>
+            <div>Alertas</div>
+        </div>
+        <div class="nav-item" data-tab="ocorrencias">
+            <div class="nav-icon">📝</div>
+            <div>Ocorrências</div>
+        </div>
+        <div class="nav-item" data-tab="perfil">
+            <div class="nav-icon">👤</div>
+            <div>Perfil</div>
+        </div>
+    </div>
+
+    <script>
+        // Navegação entre abas
+        document.querySelectorAll('.tab, .nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                
+                // Atualizar abas superiores
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                document.querySelector(`.tab[data-tab="${tabId}"]`).classList.add('active');
+                
+                // Atualizar abas inferiores
+                document.querySelectorAll('.nav-item').forEach(navItem => {
+                    navItem.classList.remove('active');
+                });
+                document.querySelector(`.nav-item[data-tab="${tabId}"]`).classList.add('active');
+                
+                // Mostrar conteúdo da aba selecionada
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // Botão de emergência
+        document.getElementById('emergencyBtn').addEventListener('click', function() {
+            if (confirm('Deseja enviar um alerta de emergência para a comunidade e autoridades?')) {
+                alert('Alerta de emergência enviado! Sua localização foi compartilhada.');
+                // Aqui seria implementada a lógica para enviar o alerta
+            }
+        });
+        
+        // Simular o envio de formulários
+        document.querySelectorAll('.btn').forEach(button => {
+            if (button.textContent.includes('Enviar') || button.textContent.includes('Registrar') || button.textContent.includes('Salvar')) {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    alert('Ação realizada com sucesso!');
+                    // Aqui seria implementada a lógica para enviar os dados
+                });
+            }
+        });
+    </script>
+</body>
+</html>
